@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CraftConnect — Find Skilled Artisans & Art Near You</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --clay:#C9622F;--clay-light:#E8854A;--clay-dark:#8B3F1A;
+  --earth:#2C1810;--cream:#F7F2EA;--warm-white:#FFFDF8;
+  --sage:#5A7A5E;--gold:#D4A853;--slate:#3D4A5C;--mist:#EAE6DF;
+  --art-purple:#7C5CBF;--art-purple-light:#A080E0;--art-pink:#C85A8A;
+  --text-dark:#1C1208;--text-mid:#5C4A35;--text-light:#8A7160;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--warm-white);color:var(--text-dark);overflow-x:hidden}
+
+/* CURSOR */
+.cursor{width:12px;height:12px;background:var(--clay);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;transition:transform 0.15s ease,width 0.2s,height 0.2s;mix-blend-mode:multiply}
+.cursor-ring{width:36px;height:36px;border:1.5px solid var(--clay);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;transition:transform 0.35s ease;opacity:0.5}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:16px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,253,248,0.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(201,98,47,0.12);transition:all 0.3s}
+.nav-logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--earth);letter-spacing:-0.5px}
+.nav-logo span{color:var(--clay)}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{text-decoration:none;font-size:0.85rem;font-weight:500;color:var(--text-mid);transition:color 0.2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;right:0;height:1.5px;background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform 0.25s}
+.nav-links a:hover{color:var(--clay)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.btn-nav{background:var(--clay);color:white!important;padding:8px 20px;border-radius:100px;font-weight:600!important;font-size:0.82rem!important;transition:background 0.2s,transform 0.2s!important}
+.btn-nav::after{display:none!important}
+.btn-nav:hover{background:var(--clay-dark)!important;transform:translateY(-1px)}
+.btn-nav-art{background:var(--art-purple);color:white!important;padding:8px 20px;border-radius:100px;font-weight:600!important;font-size:0.82rem!important;transition:background 0.2s,transform 0.2s!important}
+.btn-nav-art::after{display:none!important}
+.btn-nav-art:hover{background:#6040A0!important;transform:translateY(-1px)}
+
+/* HERO */
+#hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding-top:90px;position:relative;overflow:hidden}
+.hero-bg-pattern{position:absolute;inset:0;background-image:radial-gradient(circle at 80% 20%,rgba(201,98,47,0.07) 0%,transparent 50%),radial-gradient(circle at 10% 80%,rgba(212,168,83,0.06) 0%,transparent 40%)}
+.hero-texture{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C9622F' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:80px 60px 80px 80px;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(201,98,47,0.1);color:var(--clay);padding:6px 14px;border-radius:100px;font-size:0.75rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:28px;width:fit-content}
+.hero-tag span{width:6px;height:6px;background:var(--clay);border-radius:50%;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(1.4)}}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,4vw,4.6rem);font-weight:900;line-height:1.08;color:var(--earth);letter-spacing:-1.5px;margin-bottom:24px}
+h1 .accent{color:var(--clay);font-style:italic}
+h1 .underline-gold{position:relative;display:inline-block}
+h1 .underline-gold::after{content:'';position:absolute;bottom:4px;left:0;right:0;height:4px;background:var(--gold);border-radius:2px;opacity:0.7}
+.hero-sub{font-size:1.05rem;color:var(--text-mid);line-height:1.7;max-width:460px;margin-bottom:40px;font-weight:300}
+.hero-cta-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn-primary{background:var(--clay);color:white;padding:14px 28px;border-radius:100px;font-size:0.92rem;font-weight:600;border:none;cursor:pointer;letter-spacing:0.2px;transition:all 0.25s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary:hover{background:var(--clay-dark);transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,98,47,0.35)}
+.btn-art{background:var(--art-purple);color:white;padding:14px 28px;border-radius:100px;font-size:0.92rem;font-weight:600;border:none;cursor:pointer;transition:all 0.25s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-art:hover{background:#6040A0;transform:translateY(-2px);box-shadow:0 8px 24px rgba(124,92,191,0.35)}
+.btn-secondary{background:transparent;color:var(--earth);padding:14px 28px;border-radius:100px;font-size:0.92rem;font-weight:500;border:1.5px solid rgba(44,24,16,0.25);cursor:pointer;transition:all 0.25s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-secondary:hover{border-color:var(--clay);color:var(--clay)}
+.hero-stats{display:flex;gap:40px;margin-top:52px;padding-top:32px;border-top:1px solid var(--mist)}
+.stat-num{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--earth);line-height:1}
+.stat-num sup{font-size:0.9rem;color:var(--clay)}
+.stat-label{font-size:0.78rem;color:var(--text-light);margin-top:4px;letter-spacing:0.3px}
+.hero-right{position:relative;display:flex;align-items:center;justify-content:center;padding:40px 60px 40px 20px;overflow:hidden}
+
+/* SECTION COMMONS */
+.section-label{font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--clay);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px;display:block}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:var(--earth);line-height:1.15;letter-spacing:-0.5px;margin-bottom:16px}
+.section-sub{font-size:1rem;color:var(--text-light);max-width:440px;line-height:1.7}
+.section-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:50px}
+
+/* TAB SYSTEM */
+.tabs-wrapper{display:flex;gap:8px;margin-bottom:30px;background:white;border-radius:100px;padding:6px;width:fit-content;box-shadow:0 2px 16px rgba(44,24,16,0.08)}
+.tab-btn{padding:10px 24px;border-radius:100px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:600;transition:all 0.25s;color:var(--text-mid);background:transparent}
+.tab-btn.active{background:var(--clay);color:white;box-shadow:0 4px 12px rgba(201,98,47,0.3)}
+.tab-btn.active.art-tab{background:var(--art-purple);box-shadow:0 4px 12px rgba(124,92,191,0.3)}
+
+/* SEARCH */
+#search{background:var(--earth);padding:70px 80px;position:relative;overflow:hidden}
+#search::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--clay),var(--gold),var(--art-purple),var(--clay))}
+.search-title{font-family:'Playfair Display',serif;font-size:1.8rem;color:white;font-weight:700;margin-bottom:8px;text-align:center}
+.search-sub{text-align:center;color:rgba(255,255,255,0.5);font-size:0.9rem;margin-bottom:32px}
+.search-bar{display:flex;max-width:860px;margin:0 auto;background:white;border-radius:100px;padding:6px 6px 6px 24px;box-shadow:0 8px 40px rgba(0,0,0,0.3);align-items:center}
+.search-input{flex:1;border:none;outline:none;font-size:0.92rem;color:var(--earth);font-family:'DM Sans',sans-serif;background:transparent}
+.search-input::placeholder{color:#AAA}
+.search-divider{width:1px;height:26px;background:#DDD;margin:0 16px}
+.search-select{border:none;outline:none;font-size:0.88rem;color:var(--text-mid);font-family:'DM Sans',sans-serif;background:transparent;cursor:pointer;min-width:110px}
+.search-btn{background:var(--clay);color:white;border:none;padding:12px 26px;border-radius:100px;font-size:0.88rem;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.search-btn:hover{background:var(--clay-dark)}
+.search-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.search-tag{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.7);padding:6px 16px;border-radius:100px;font-size:0.8rem;cursor:pointer;border:1px solid rgba(255,255,255,0.15);transition:all 0.2s}
+.search-tag:hover{background:var(--clay);color:white;border-color:var(--clay)}
+.search-tag.art-tag:hover{background:var(--art-purple);border-color:var(--art-purple)}
+
+/* CATEGORIES */
+#categories{padding:90px 80px;background:var(--warm-white)}
+.categories-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.cat-card{background:white;border-radius:18px;padding:28px 20px;cursor:pointer;transition:all 0.3s;border:1.5px solid transparent;text-align:center;position:relative;overflow:hidden}
+.cat-card:hover{transform:translateY(-6px);border-color:var(--clay);box-shadow:0 16px 48px rgba(201,98,47,0.15)}
+.cat-icon{font-size:2.6rem;margin-bottom:12px;display:block;transition:transform 0.3s}
+.cat-card:hover .cat-icon{transform:scale(1.15)}
+.cat-name{font-weight:700;font-size:0.9rem;color:var(--earth);margin-bottom:4px}
+.cat-count{font-size:0.75rem;color:var(--text-light)}
+.cat-card.art-cat{background:linear-gradient(135deg,#F3EEFF,white);border-color:rgba(124,92,191,0.15)}
+.cat-card.art-cat:hover{border-color:var(--art-purple);box-shadow:0 16px 48px rgba(124,92,191,0.15)}
+.art-label{position:absolute;top:10px;right:10px;background:var(--art-purple);color:white;font-size:0.62rem;font-weight:700;padding:2px 8px;border-radius:100px;letter-spacing:0.5px}
+
+/* ARTISANS SECTION */
+#artisans{padding:90px 80px;background:var(--cream)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:36px}
+.filter-btn{padding:8px 18px;border-radius:100px;font-size:0.8rem;font-weight:500;border:1.5px solid var(--mist);background:white;cursor:pointer;transition:all 0.2s;color:var(--text-mid)}
+.filter-btn.active{background:var(--clay);color:white;border-color:var(--clay)}
+.filter-btn:hover:not(.active){border-color:var(--clay);color:var(--clay)}
+.artisans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.empty-state{grid-column:1/-1;text-align:center;padding:80px 40px}
+.empty-icon{font-size:4rem;margin-bottom:16px}
+.empty-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--earth);margin-bottom:8px}
+.empty-sub{color:var(--text-light);font-size:0.88rem;line-height:1.7;max-width:360px;margin:0 auto 24px}
+
+/* ARTISAN CARD */
+.artisan-listing-card{background:white;border-radius:20px;overflow:hidden;transition:all 0.3s;cursor:pointer;border:1.5px solid transparent}
+.artisan-listing-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(44,24,16,0.12);border-color:var(--clay)}
+.card-banner{height:90px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2.8rem}
+.card-body{padding:0 20px 20px}
+.card-avatar-wrap{margin-top:-26px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end}
+.card-av{width:52px;height:52px;border-radius:50%;border:3px solid white;background:var(--mist);display:flex;align-items:center;justify-content:center;font-size:1.3rem;box-shadow:0 4px 16px rgba(0,0,0,0.1)}
+.verified-badge{background:var(--sage);color:white;padding:3px 10px;border-radius:100px;font-size:0.68rem;font-weight:700;letter-spacing:0.5px;display:flex;align-items:center;gap:4px}
+.card-person-name{font-weight:700;font-size:0.95rem;color:var(--earth)}
+.card-person-trade{font-size:0.78rem;color:var(--clay);font-weight:600;margin-top:2px}
+.card-info-row{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid var(--mist);font-size:0.78rem;color:var(--text-light)}
+.card-desc{font-size:0.81rem;color:var(--text-mid);line-height:1.6;margin-top:8px}
+.card-skills{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.skill-pill{background:var(--mist);color:var(--text-mid);padding:3px 10px;border-radius:100px;font-size:0.7rem;font-weight:500}
+.card-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+.card-price{font-family:'Space Mono',monospace;font-weight:700;color:var(--earth);font-size:0.92rem}
+.card-price span{font-size:0.7rem;font-weight:400;color:var(--text-light);font-family:'DM Sans',sans-serif}
+.btn-hire-small{background:var(--clay);color:white;border:none;padding:8px 18px;border-radius:100px;font-size:0.78rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-hire-small:hover{background:var(--clay-dark)}
+.stars-sm{color:var(--gold);font-size:0.75rem}
+
+/* ART GALLERY */
+#art-gallery{padding:90px 80px;background:white}
+.art-label-banner{display:inline-flex;align-items:center;gap:8px;background:rgba(124,92,191,0.1);color:var(--art-purple);padding:6px 14px;border-radius:100px;font-size:0.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:20px}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.art-card{background:white;border-radius:20px;overflow:hidden;border:1.5px solid rgba(124,92,191,0.1);transition:all 0.3s;cursor:pointer}
+.art-card:hover{transform:translateY(-5px);box-shadow:0 16px 48px rgba(124,92,191,0.15);border-color:var(--art-purple)}
+.art-image{width:100%;height:200px;object-fit:cover;display:block;background:var(--mist)}
+.art-image-placeholder{width:100%;height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#F3EEFF,#EAE0FF)}
+.art-card-body{padding:16px 18px}
+.art-title{font-weight:700;font-size:0.92rem;color:var(--earth);margin-bottom:3px}
+.art-artist{font-size:0.78rem;color:var(--art-purple);font-weight:600}
+.art-card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--mist)}
+.art-price{font-family:'Space Mono',monospace;font-weight:700;color:var(--earth);font-size:0.9rem}
+.btn-buy{background:var(--art-purple);color:white;border:none;padding:7px 16px;border-radius:100px;font-size:0.76rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-buy:hover{background:#6040A0}
+.art-category-pill{background:rgba(124,92,191,0.1);color:var(--art-purple);padding:2px 10px;border-radius:100px;font-size:0.68rem;font-weight:600}
+
+/* HOW IT WORKS */
+#how{padding:90px 80px;background:white}
+.steps-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:60px;position:relative}
+.steps-grid::before{content:'';position:absolute;top:44px;left:12.5%;right:12.5%;height:1.5px;background:linear-gradient(90deg,var(--mist),var(--clay),var(--mist));z-index:0}
+.step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 18px;position:relative;z-index:1}
+.step-num{width:52px;height:52px;background:white;border:2px solid var(--clay);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:0.92rem;font-weight:700;color:var(--clay);margin-bottom:18px;position:relative;z-index:2;transition:all 0.3s}
+.step:hover .step-num{background:var(--clay);color:white;transform:scale(1.1)}
+.step-icon{font-size:1.5rem;margin-bottom:7px}
+.step-title{font-weight:700;font-size:0.9rem;color:var(--earth);margin-bottom:7px}
+.step-desc{font-size:0.8rem;color:var(--text-light);line-height:1.65}
+
+/* COMMISSION INFO */
+#commission-info{background:linear-gradient(135deg,var(--earth),#1a0f09);padding:60px 80px;position:relative;overflow:hidden}
+#commission-info::before{content:'3%';position:absolute;right:-20px;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:18rem;font-weight:900;color:rgba(255,255,255,0.03);line-height:1;pointer-events:none}
+.commission-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;align-items:center}
+.commission-box{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:30px;text-align:center}
+.commission-num{font-family:'Space Mono',monospace;font-size:3rem;font-weight:700;color:var(--gold);line-height:1;margin-bottom:8px}
+.commission-label{color:white;font-weight:700;font-size:0.95rem;margin-bottom:6px}
+.commission-desc{color:rgba(255,255,255,0.5);font-size:0.82rem;line-height:1.6}
+.commission-center{text-align:center}
+.commission-title{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:white;margin-bottom:10px}
+.commission-sub{color:rgba(255,255,255,0.5);font-size:0.88rem;line-height:1.7}
+.commission-example{background:rgba(212,168,83,0.1);border:1px solid rgba(212,168,83,0.2);border-radius:12px;padding:16px;margin-top:20px}
+.commission-example-text{color:var(--gold);font-size:0.82rem;line-height:1.6}
+
+/* FOR ARTISANS / ARTISTS */
+#for-artisans{padding:90px 80px;background:var(--earth);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;position:relative;overflow:hidden}
+#for-artisans::before{content:'JOIN';position:absolute;right:-40px;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:16rem;font-weight:900;color:rgba(255,255,255,0.02);line-height:1;pointer-events:none;letter-spacing:-10px}
+.register-tabs{display:flex;gap:6px;margin-bottom:28px;background:rgba(255,255,255,0.06);border-radius:100px;padding:5px;width:fit-content}
+.reg-tab{padding:9px 22px;border-radius:100px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;transition:all 0.25s;color:rgba(255,255,255,0.5);background:transparent}
+.reg-tab.active{color:white}
+.reg-tab.active.artisan-reg{background:var(--clay)}
+.reg-tab.active.artist-reg{background:var(--art-purple)}
+.join-card{background:linear-gradient(135deg,rgba(255,255,255,0.08) 0%,rgba(255,255,255,0.04) 100%);border:1px solid rgba(255,255,255,0.1);border-radius:24px;padding:44px 36px;position:relative;overflow:hidden}
+.join-card::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(201,98,47,0.15) 0%,transparent 70%)}
+.join-card.art-join::before{background:radial-gradient(circle,rgba(124,92,191,0.2) 0%,transparent 70%)}
+.join-icon{font-size:3rem;margin-bottom:18px}
+.join-card-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:white;margin-bottom:10px}
+.join-card-sub{color:rgba(255,255,255,0.5);font-size:0.85rem;line-height:1.7;margin-bottom:28px}
+.join-form{display:flex;flex-direction:column;gap:12px}
+.join-input{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px 16px;font-size:0.85rem;color:white;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s}
+.join-input::placeholder{color:rgba(255,255,255,0.3)}
+.join-input:focus{border-color:var(--clay)}
+.join-input.art-focus:focus{border-color:var(--art-purple)}
+.join-select{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px 16px;font-size:0.85rem;color:rgba(255,255,255,0.7);font-family:'DM Sans',sans-serif;outline:none;cursor:pointer;transition:border-color 0.2s}
+.join-select option{background:var(--earth);color:white}
+.btn-join{background:var(--clay);color:white;border:none;padding:14px;border-radius:10px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.25s;letter-spacing:0.3px}
+.btn-join:hover{background:var(--clay-light);transform:translateY(-2px);box-shadow:0 8px 24px rgba(201,98,47,0.4)}
+.btn-join.art-join-btn{background:var(--art-purple)}
+.btn-join.art-join-btn:hover{background:var(--art-purple-light);box-shadow:0 8px 24px rgba(124,92,191,0.4)}
+.benefits-list{margin-top:36px;display:flex;flex-direction:column;gap:14px}
+.benefit-item{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;background:rgba(255,255,255,0.06);border-radius:14px;border:1px solid rgba(255,255,255,0.08);transition:all 0.3s}
+.benefit-item:hover{background:rgba(255,255,255,0.1);transform:translateX(6px)}
+.benefit-icon{width:40px;height:40px;flex-shrink:0;background:rgba(201,98,47,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.benefit-icon.art-benefit{background:rgba(124,92,191,0.2)}
+.benefit-title{font-weight:700;font-size:0.88rem;color:white;margin-bottom:3px}
+.benefit-desc{font-size:0.78rem;color:rgba(255,255,255,0.5);line-height:1.6}
+.section-label-gold{font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px;display:block}
+
+/* REVIEWS */
+#reviews-section{padding:90px 80px;background:var(--cream)}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px}
+.review-card{background:white;border-radius:18px;padding:26px;transition:all 0.3s}
+.review-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px rgba(44,24,16,0.1)}
+.review-header{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.reviewer-av{width:42px;height:42px;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.reviewer-name{font-weight:700;font-size:0.88rem;color:var(--earth)}
+.reviewed-entity{font-size:0.75rem;color:var(--clay);font-weight:600}
+.review-stars{color:var(--gold);font-size:0.78rem;margin-top:2px}
+.review-text{font-size:0.83rem;color:var(--text-mid);line-height:1.7}
+.review-date{font-size:0.72rem;color:var(--text-light);margin-top:10px}
+.review-type-badge{padding:2px 8px;border-radius:100px;font-size:0.65rem;font-weight:700;letter-spacing:0.5px}
+.badge-artisan{background:rgba(201,98,47,0.1);color:var(--clay)}
+.badge-art{background:rgba(124,92,191,0.1);color:var(--art-purple)}
+.empty-reviews{grid-column:1/-1;text-align:center;padding:60px 40px;color:var(--text-light)}
+
+/* TRUST */
+#trust{padding:50px 80px;background:var(--earth);display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap}
+.trust-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:rgba(255,255,255,0.4);letter-spacing:1px;white-space:nowrap}
+.trust-items{display:flex;gap:36px;align-items:center;flex-wrap:wrap;flex:1;justify-content:center}
+.trust-item{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,0.6);font-size:0.82rem;font-weight:500}
+.trust-item-icon{font-size:1.3rem}
+
+/* FOOTER */
+footer{background:#0E0906;padding:70px 80px 40px;color:rgba(255,255,255,0.5)}
+.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:50px;margin-bottom:50px}
+.footer-brand p{margin-top:12px;font-size:0.83rem;line-height:1.7;max-width:260px}
+.footer-logo{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:white}
+.footer-logo span{color:var(--clay)}
+.footer-col h4{color:white;font-size:0.83rem;font-weight:700;letter-spacing:0.5px;margin-bottom:18px}
+.footer-col a{display:block;color:rgba(255,255,255,0.45);text-decoration:none;font-size:0.8rem;margin-bottom:9px;transition:color 0.2s}
+.footer-col a:hover{color:var(--clay)}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.08);padding-top:26px;display:flex;justify-content:space-between;align-items:center;font-size:0.76rem}
+.social-links{display:flex;gap:12px;margin-top:18px}
+.social-link{width:34px;height:34px;background:rgba(255,255,255,0.07);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.85rem;cursor:pointer;transition:background 0.2s}
+.social-link:hover{background:var(--clay)}
+
+/* MODALS */
+.modal-overlay{position:fixed;inset:0;background:rgba(14,9,6,0.75);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:white;border-radius:24px;padding:36px;max-width:520px;width:100%;position:relative;animation:modalIn 0.3s ease;max-height:90vh;overflow-y:auto}
+.modal.art-modal{max-width:600px}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px) scale(0.97)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:50%;background:var(--mist);border:none;cursor:pointer;font-size:0.85rem;color:var(--text-mid);display:flex;align-items:center;justify-content:center;transition:background 0.2s;z-index:10}
+.modal-close:hover{background:var(--clay);color:white}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--earth);margin-bottom:6px}
+.modal-sub{color:var(--text-light);font-size:0.85rem;margin-bottom:24px}
+.modal-form{display:flex;flex-direction:column;gap:12px}
+.form-input{border:1.5px solid var(--mist);border-radius:10px;padding:11px 14px;font-size:0.85rem;font-family:'DM Sans',sans-serif;outline:none;color:var(--text-dark);transition:border-color 0.2s}
+.form-input:focus{border-color:var(--clay)}
+.form-input.art-input:focus{border-color:var(--art-purple)}
+.form-textarea{min-height:80px;resize:vertical}
+.modal-submit{background:var(--clay);color:white;border:none;padding:13px;border-radius:10px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.25s}
+.modal-submit:hover{background:var(--clay-dark)}
+.modal-submit.art-submit{background:var(--art-purple)}
+.modal-submit.art-submit:hover{background:#6040A0}
+.success-msg{text-align:center;padding:20px 0;display:none}
+.success-msg .checkmark{font-size:3rem;margin-bottom:12px}
+.success-msg h3{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--earth);margin-bottom:8px}
+.success-msg p{color:var(--text-light);font-size:0.85rem;line-height:1.6}
+
+/* UPLOAD ART */
+.upload-area{border:2px dashed rgba(124,92,191,0.3);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all 0.2s;background:rgba(124,92,191,0.03)}
+.upload-area:hover{border-color:var(--art-purple);background:rgba(124,92,191,0.06)}
+.upload-area input{display:none}
+.upload-icon{font-size:2.4rem;margin-bottom:8px}
+.upload-text{color:var(--text-mid);font-size:0.85rem}
+.upload-text strong{color:var(--art-purple)}
+.image-preview{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:10px;display:none}
+
+/* ARTISAN PROFILE SECTION */
+.artisan-section-text .section-label{color:var(--gold)}
+.artisan-section-text .section-title{color:white}
+.artisan-section-text .section-sub{color:rgba(255,255,255,0.55)}
+
+/* REVIEW MODAL */
+.star-rating{display:flex;gap:6px;margin-bottom:4px}
+.star-btn{font-size:1.6rem;cursor:pointer;color:#DDD;transition:color 0.15s;background:none;border:none;padding:0}
+.star-btn.active{color:var(--gold)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ARTISAN DASHBOARD */
+.dashboard-modal{max-width:700px!important}
+.dash-header{display:flex;align-items:center;gap:14px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--mist)}
+.dash-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--clay),var(--clay-dark));display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0}
+.dash-name{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--earth)}
+.dash-meta{font-size:0.8rem;color:var(--text-light);margin-top:3px}
+.dash-badge{background:var(--sage);color:white;padding:3px 10px;border-radius:100px;font-size:0.68rem;font-weight:700;display:inline-flex;align-items:center;gap:4px;margin-top:5px}
+.req-card{background:var(--cream);border-radius:14px;padding:18px 20px;margin-bottom:12px;border:1.5px solid transparent;transition:border-color 0.2s}
+.req-card:hover{border-color:var(--clay)}
+.req-card.req-new{border-color:rgba(201,98,47,0.3);background:rgba(201,98,47,0.04)}
+.req-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.req-customer{font-weight:700;font-size:0.92rem;color:var(--earth)}
+.req-time{font-size:0.72rem;color:var(--text-light)}
+.req-detail{font-size:0.82rem;color:var(--text-mid);line-height:1.6;margin-bottom:10px}
+.req-contact-row{display:flex;gap:10px;flex-wrap:wrap}
+.req-contact-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:100px;font-size:0.78rem;font-weight:600;border:none;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.btn-whatsapp{background:#25D366;color:white}
+.btn-whatsapp:hover{background:#128C7E}
+.btn-call{background:var(--clay);color:white}
+.btn-call:hover{background:var(--clay-dark)}
+.req-budget{font-family:'Space Mono',monospace;font-size:0.82rem;font-weight:700;color:var(--earth);background:white;padding:4px 10px;border-radius:100px;display:inline-block;margin-bottom:8px}
+.req-empty{text-align:center;padding:48px 20px}
+.req-empty-icon{font-size:3rem;margin-bottom:10px}
+.req-empty-title{font-weight:700;color:var(--earth);margin-bottom:6px}
+.req-empty-sub{font-size:0.83rem;color:var(--text-light)}
+.new-badge{background:var(--clay);color:white;font-size:0.62rem;font-weight:700;padding:2px 7px;border-radius:100px;margin-left:6px}
+.dash-login-form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.notif-dot{width:8px;height:8px;background:#E53935;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle;animation:pulse-dot 2s infinite}
+#navDashBtn{display:none}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+  nav{padding:14px 28px}
+  #hero{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .hero-left{padding:60px 36px}
+  #categories,#artisans,#how,#for-artisans,#testimonials,#trust,footer,#art-gallery,#reviews-section,#commission-info{padding-left:28px;padding-right:28px}
+  #search{padding:48px 28px}
+  .categories-grid{grid-template-columns:repeat(2,1fr)}
+  .artisans-grid{grid-template-columns:1fr 1fr}
+  .gallery-grid{grid-template-columns:1fr 1fr}
+  #for-artisans{grid-template-columns:1fr;gap:40px}
+  .steps-grid{grid-template-columns:1fr 1fr;gap:36px}
+  .steps-grid::before{display:none}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:30px}
+  .commission-grid{grid-template-columns:1fr}
+  .reviews-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){
+  .nav-links{display:none}
+  .artisans-grid{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:1fr}
+  .reviews-grid{grid-template-columns:1fr}
+  .hero-stats{gap:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo">Craft<span>Connect</span></div>
+  <div class="nav-links">
+    <a href="#categories">Browse Skills</a>
+    <a href="#artisans">Find Artisans</a>
+    <a href="#art-gallery">🎨 Art Gallery</a>
+    <a href="#how">How It Works</a>
+    <a href="#reviews-section">Reviews</a>
+    <a href="#" id="navDashBtn" onclick="openDashboard();return false;" class="btn-nav" style="background:var(--sage);position:relative">📋 My Requests <span class="notif-dot" id="navDotIndicator" style="display:none"></span></a>
+    <a href="#" onclick="openRegisterModal('artisan'); return false;" class="btn-nav">Join as Artisan</a>
+    <a href="#" onclick="openRegisterModal('artist'); return false;" class="btn-nav-art">Join as Artist 🎨</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-pattern"></div>
+  <div class="hero-texture"></div>
+  <div class="hero-left">
+    <div class="hero-tag"><span></span> India's #1 Artisan & Art Marketplace</div>
+    <h1>
+      Find <span class="accent">Skilled</span><br>
+      <span class="underline-gold">Artisans</span> &<br>
+      Discover Art
+    </h1>
+    <p class="hero-sub">Connect with verified carpenters, plumbers, painters, welders, tailors and 50+ skilled trades. Discover and buy original artwork from student artists across India.</p>
+    <div class="hero-cta-row">
+      <a href="#artisans" class="btn-primary">Find an Artisan →</a>
+      <a href="#art-gallery" class="btn-art">🎨 Browse Art Gallery</a>
+      <a href="#" onclick="openRegisterModal('artisan');return false;" class="btn-secondary">Join as Artisan 🔨</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num" id="statArtisans">0</div>
+        <div class="stat-label">Verified Artisans</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statArtworks">0</div>
+        <div class="stat-label">Artworks Listed</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" id="statReviews">0<sup>★</sup></div>
+        <div class="stat-label">Avg Rating</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-right" style="background:linear-gradient(135deg,#FFF8F0,#F3EEFF);display:flex;align-items:center;justify-content:center">
+    <div style="text-align:center;padding:40px">
+      <div style="font-size:6rem;margin-bottom:20px">🤝</div>
+      <div style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--earth);margin-bottom:8px">Skills + Art</div>
+      <div style="font-size:0.9rem;color:var(--text-mid)">One platform for craftspeople<br>and creative artists</div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section id="search">
+  <div class="search-title">What are you looking for?</div>
+  <div class="search-sub">Search for a skilled artisan or original artwork from student artists</div>
+  <div class="search-bar">
+    <input class="search-input" type="text" id="mainSearch" placeholder="e.g. Fix leaking tap, Handmade painting, Custom shelf...">
+    <div class="search-divider"></div>
+    <select class="search-select" id="searchCity">
+      <option>All Cities</option>
+      <option>Mumbai</option><option>Delhi</option><option>Bengaluru</option>
+      <option>Chennai</option><option>Hyderabad</option><option>Pune</option><option>Ahmedabad</option>
+    </select>
+    <div class="search-divider"></div>
+    <select class="search-select" id="searchType">
+      <option>All Types</option>
+      <option>Artisans</option>
+      <option>Art Gallery</option>
+    </select>
+    <button class="search-btn" onclick="doSearch()">Search →</button>
+  </div>
+  <div class="search-tags">
+    <span class="search-tag" onclick="quickSearch('Carpentry')">🪚 Carpentry</span>
+    <span class="search-tag" onclick="quickSearch('Plumbing')">🔧 Plumbing</span>
+    <span class="search-tag" onclick="quickSearch('Painting')">🎨 Painting</span>
+    <span class="search-tag" onclick="quickSearch('Electrical')">⚡ Electrical</span>
+    <span class="search-tag" onclick="quickSearch('Tailoring')">🧵 Tailoring</span>
+    <span class="search-tag art-tag" onclick="document.getElementById('art-gallery').scrollIntoView({behavior:'smooth'})">🖼️ Art Gallery</span>
+    <span class="search-tag art-tag" onclick="quickSearchArt('Watercolor')">🖌️ Watercolor</span>
+    <span class="search-tag art-tag" onclick="quickSearchArt('Sculpture')">🏺 Sculpture</span>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-label">Browse by Skill</span>
+      <h2 class="section-title">50+ Skilled Trades &<br>Creative Arts</h2>
+      <p class="section-sub">From home repairs to bespoke crafts and fine art — everything in one place.</p>
+    </div>
+    <a href="#artisans" class="btn-secondary">View All →</a>
+  </div>
+  <div class="categories-grid reveal">
+    <div class="cat-card" onclick="filterAndScroll('Carpentry')"><span class="cat-icon">🪚</span><div class="cat-name">Carpentry</div><div class="cat-count" id="cnt-Carpentry">0 artisans</div></div>
+    <div class="cat-card" onclick="filterAndScroll('Plumbing')"><span class="cat-icon">🔧</span><div class="cat-name">Plumbing</div><div class="cat-count" id="cnt-Plumbing">0 artisans</div></div>
+    <div class="cat-card" onclick="filterAndScroll('Electrical')"><span class="cat-icon">⚡</span><div class="cat-name">Electrical</div><div class="cat-count" id="cnt-Electrical">0 artisans</div></div>
+    <div class="cat-card" onclick="filterAndScroll('Painting')"><span class="cat-icon">🎨</span><div class="cat-name">Painting</div><div class="cat-count" id="cnt-Painting">0 artisans</div></div>
+    <div class="cat-card" onclick="filterAndScroll('Welding')"><span class="cat-icon">🔩</span><div class="cat-name">Welding</div><div class="cat-count" id="cnt-Welding">0 artisans</div></div>
+    <div class="cat-card" onclick="filterAndScroll('Masonry')"><span class="cat-icon">🧱</span><div class="cat-name">Masonry</div><div class="cat-count" id="cnt-Masonry">0 artisans</div></div>
+    <div class="cat-card" onclick="filterAndScroll('Tailoring')"><span class="cat-icon">🧵</span><div class="cat-name">Tailoring</div><div class="cat-count" id="cnt-Tailoring">0 artisans</div></div>
+    <div class="cat-card art-cat" onclick="document.getElementById('art-gallery').scrollIntoView({behavior:'smooth'})">
+      <div class="art-label">ART</div>
+      <span class="cat-icon">🖼️</span>
+      <div class="cat-name">Art Gallery</div>
+      <div class="cat-count" id="cnt-Art">0 artworks</div>
+    </div>
+    <div class="cat-card art-cat" onclick="document.getElementById('art-gallery').scrollIntoView({behavior:'smooth'})">
+      <div class="art-label">ART</div>
+      <span class="cat-icon">🏺</span>
+      <div class="cat-name">Pottery & Sculpture</div>
+      <div class="cat-count">Browse Gallery</div>
+    </div>
+  </div>
+</section>
+
+<!-- ARTISANS LISTING -->
+<section id="artisans">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-label">Skilled Professionals</span>
+      <h2 class="section-title">Verified Artisans<br>Near You</h2>
+    </div>
+    <a href="#" onclick="openRegisterModal('artisan');return false;" class="btn-primary" style="white-space:nowrap">+ Register as Artisan</a>
+  </div>
+  <div class="filter-row reveal">
+    <button class="filter-btn active" onclick="setFilter(this,'All')">All Trades</button>
+    <button class="filter-btn" onclick="setFilter(this,'Carpentry')">🪚 Carpentry</button>
+    <button class="filter-btn" onclick="setFilter(this,'Plumbing')">🔧 Plumbing</button>
+    <button class="filter-btn" onclick="setFilter(this,'Painting')">🎨 Painting</button>
+    <button class="filter-btn" onclick="setFilter(this,'Electrical')">⚡ Electrical</button>
+    <button class="filter-btn" onclick="setFilter(this,'Tailoring')">🧵 Tailoring</button>
+    <button class="filter-btn" onclick="setFilter(this,'Welding')">🔩 Welding</button>
+    <button class="filter-btn" onclick="setFilter(this,'Masonry')">🧱 Masonry</button>
+  </div>
+  <div class="artisans-grid reveal" id="artisanGrid"></div>
+</section>
+
+<!-- ART GALLERY -->
+<section id="art-gallery">
+  <div class="section-header reveal">
+    <div>
+      <div class="art-label-banner">🎨 Student Art Gallery</div>
+      <h2 class="section-title">Original Artworks<br>by Emerging Artists</h2>
+      <p class="section-sub">Discover and purchase unique original artworks created by registered student artists across India.</p>
+    </div>
+    <a href="#" onclick="openRegisterModal('artist');return false;" class="btn-art" style="white-space:nowrap">+ Register as Artist</a>
+  </div>
+  <div style="margin-bottom:28px" class="reveal">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setArtFilter(this,'All')">All Art</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Painting')">🖌️ Painting</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Watercolor')">💧 Watercolor</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Sketch')">✏️ Sketch</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Digital')">💻 Digital Art</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Sculpture')">🏺 Sculpture</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Photography')">📷 Photography</button>
+      <button class="filter-btn" onclick="setArtFilter(this,'Pottery')">🪴 Pottery</button>
+    </div>
+  </div>
+  <div class="gallery-grid reveal" id="galleryGrid"></div>
+</section>
+
+<!-- COMMISSION INFO -->
+<section id="commission-info">
+  <div class="commission-grid reveal">
+    <div class="commission-box">
+      <div class="commission-num">3%</div>
+      <div class="commission-label">From the Customer</div>
+      <div class="commission-desc">A small 3% platform fee is added to the customer's payment for secure transactions, dispute resolution & support.</div>
+    </div>
+    <div class="commission-center">
+      <span class="section-label-gold" style="text-align:center;display:block">Transparent Pricing</span>
+      <div class="commission-title">Simple &<br>Fair Commission</div>
+      <div class="commission-sub">We believe in transparency. You always know exactly what you pay and what the artisan or artist receives.</div>
+      <div class="commission-example">
+        <div class="commission-example-text">
+          <strong style="color:var(--gold)">Example:</strong> Job quoted at ₹1,000<br>
+          Customer pays: ₹1,000 + ₹30 (3%) = <strong style="color:var(--gold)">₹1,030</strong><br>
+          Artisan receives: ₹1,000 − ₹30 (3%) = <strong style="color:var(--gold)">₹970</strong><br>
+          <span style="opacity:0.7;font-size:0.76rem">Platform earns ₹60 total to keep you safe & supported</span>
+        </div>
+      </div>
+    </div>
+    <div class="commission-box">
+      <div class="commission-num">3%</div>
+      <div class="commission-label">From the Artisan/Artist</div>
+      <div class="commission-desc">A 3% platform fee is deducted from the artisan or artist's payout. No hidden charges, no monthly fees.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-header reveal" style="margin-bottom:0">
+    <div>
+      <span class="section-label">The Process</span>
+      <h2 class="section-title">How CraftConnect<br>Works</h2>
+      <p class="section-sub">Getting quality work done or selling your art has never been this simple and transparent.</p>
+    </div>
+  </div>
+  <div class="steps-grid reveal">
+    <div class="step"><div class="step-num">01</div><div class="step-icon">🔍</div><div class="step-title">Search & Browse</div><div class="step-desc">Find artisans by skill and location, or browse the art gallery for unique original pieces.</div></div>
+    <div class="step"><div class="step-num">02</div><div class="step-icon">✅</div><div class="step-title">Choose & Verify</div><div class="step-desc">View profiles, reviews, skill certifications, and artwork portfolios. All artisans are background-checked.</div></div>
+    <div class="step"><div class="step-num">03</div><div class="step-icon">📅</div><div class="step-title">Book or Buy</div><div class="step-desc">Hire an artisan for a job or purchase artwork. Payment is held securely in escrow.</div></div>
+    <div class="step"><div class="step-num">04</div><div class="step-icon">⭐</div><div class="step-title">Done & Review</div><div class="step-desc">Work done or art delivered — release payment and leave a genuine review for the community.</div></div>
+  </div>
+</section>
+
+<!-- FOR ARTISANS & ARTISTS -->
+<section id="for-artisans">
+  <div class="artisan-section-text reveal">
+    <span class="section-label-gold">For Craftspeople & Artists</span>
+    <h2 class="section-title" style="color:white">Turn Your Craft &<br>Art Into Income</h2>
+    <p class="section-sub" style="color:rgba(255,255,255,0.55)">Join thousands of artisans and student artists who earn consistently and grow professionally on CraftConnect.</p>
+    <div class="benefits-list">
+      <div class="benefit-item"><div class="benefit-icon">💼</div><div><div class="benefit-title">Steady Job Pipeline</div><div class="benefit-desc">Get matched with clients based on your skills. No more waiting for referrals.</div></div></div>
+      <div class="benefit-item"><div class="benefit-icon">🛡️</div><div><div class="benefit-title">Payment Protection</div><div class="benefit-desc">Escrow-secured payments — you always get paid. No disputes or delays.</div></div></div>
+      <div class="benefit-item"><div class="benefit-icon art-benefit">🖼️</div><div><div class="benefit-title">Art Students: Sell Your Work</div><div class="benefit-desc">Upload artworks, set your price, and reach buyers across India. Only 3% commission.</div></div></div>
+      <div class="benefit-item"><div class="benefit-icon">⭐</div><div><div class="benefit-title">Build Your Reputation</div><div class="benefit-desc">Collect genuine reviews. A strong profile helps you charge premium rates.</div></div></div>
+    </div>
+  </div>
+  <div class="reveal" style="min-width:0">
+    <div class="register-tabs">
+      <button class="reg-tab active artisan-reg" onclick="switchRegTab('artisan')">🔨 Artisan</button>
+      <button class="reg-tab artist-reg" onclick="switchRegTab('artist')">🎨 Art Student</button>
+    </div>
+    <!-- ARTISAN FORM -->
+    <div id="artisanForm" class="join-card">
+      <div class="join-icon">🔨</div>
+      <div class="join-card-title">Register as an Artisan</div>
+      <div class="join-card-sub">Free to join. Start receiving work requests within 48 hours of profile approval.</div>
+      <div class="join-form">
+        <input type="text" class="join-input" id="a_name" placeholder="Your Full Name">
+        <input type="tel" class="join-input" id="a_phone" placeholder="Mobile Number (WhatsApp)">
+        <input type="email" class="join-input" id="a_email" placeholder="Email Address">
+        <select class="join-select" id="a_trade">
+          <option value="">Select Your Primary Skill</option>
+          <option>Carpentry</option><option>Plumbing</option><option>Electrical Work</option>
+          <option>Painting</option><option>Welding</option><option>Masonry</option>
+          <option>Tailoring</option><option>Pottery</option><option>Other</option>
+        </select>
+        <select class="join-select" id="a_city">
+          <option value="">Select Your City</option>
+          <option>Mumbai</option><option>Delhi</option><option>Bengaluru</option>
+          <option>Chennai</option><option>Hyderabad</option><option>Pune</option><option>Ahmedabad</option><option>Other</option>
+        </select>
+        <input type="number" class="join-input" id="a_exp" placeholder="Years of Experience">
+        <textarea class="join-input form-textarea" id="a_desc" placeholder="Describe your skills and work experience..."></textarea>
+        <input type="text" class="join-input" id="a_rate" placeholder="Your Rate (e.g. ₹600/hour or ₹450/visit)">
+        <button class="btn-join" onclick="registerArtisan()">Register for Free →</button>
+      </div>
+    </div>
+    <!-- ARTIST FORM -->
+    <div id="artistForm" class="join-card art-join" style="display:none">
+      <div class="join-icon">🎨</div>
+      <div class="join-card-title">Register as an Art Student</div>
+      <div class="join-card-sub">Create your artist profile and start selling your artworks to buyers across India.</div>
+      <div class="join-form">
+        <input type="text" class="join-input" id="ar_name" placeholder="Your Full Name">
+        <input type="tel" class="join-input" id="ar_phone" placeholder="Mobile Number (WhatsApp)">
+        <input type="email" class="join-input" id="ar_email" placeholder="Email Address">
+        <input type="text" class="join-input" id="ar_college" placeholder="College / Art School Name">
+        <select class="join-select" id="ar_city">
+          <option value="">Select Your City</option>
+          <option>Mumbai</option><option>Delhi</option><option>Bengaluru</option>
+          <option>Chennai</option><option>Hyderabad</option><option>Pune</option><option>Ahmedabad</option><option>Other</option>
+        </select>
+        <select class="join-select" id="ar_medium">
+          <option value="">Primary Art Medium</option>
+          <option>Painting (Oil/Acrylic)</option><option>Watercolor</option><option>Sketch / Charcoal</option>
+          <option>Digital Art</option><option>Sculpture</option><option>Photography</option><option>Pottery</option><option>Mixed Media</option>
+        </select>
+        <textarea class="join-input form-textarea" id="ar_bio" placeholder="Tell buyers about your art style and inspiration..."></textarea>
+        <button class="btn-join art-join-btn" onclick="registerArtist()">Register as Artist →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews-section">
+  <div class="section-header reveal">
+    <div>
+      <span class="section-label">Community Reviews</span>
+      <h2 class="section-title">What Our Community<br>Is Saying</h2>
+      <p class="section-sub">Genuine reviews from real customers about artisans and student artists.</p>
+    </div>
+    <button onclick="openReviewModal()" class="btn-primary">+ Write a Review</button>
+  </div>
+  <div class="reviews-grid reveal" id="reviewsGrid"></div>
+</section>
+
+<!-- TRUST -->
+<section id="trust">
+  <div class="trust-title">Trusted & Secure</div>
+  <div class="trust-items">
+    <div class="trust-item"><span class="trust-item-icon">🛡️</span> Background Verified</div>
+    <div class="trust-item"><span class="trust-item-icon">🔒</span> Secure Escrow Payments</div>
+    <div class="trust-item"><span class="trust-item-icon">⭐</span> Genuine Review System</div>
+    <div class="trust-item"><span class="trust-item-icon">📋</span> Work Guarantee</div>
+    <div class="trust-item"><span class="trust-item-icon">💬</span> 24/7 Support</div>
+    <div class="trust-item"><span class="trust-item-icon">3%</span> Only Commission</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">Craft<span>Connect</span></div>
+      <p>India's most trusted platform connecting skilled artisans, student artists, and customers who value quality craftsmanship.</p>
+      <div class="social-links">
+        <div class="social-link">𝕏</div>
+        <div class="social-link">in</div>
+        <div class="social-link">📘</div>
+        <div class="social-link">📸</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>For Clients</h4>
+      <a href="#artisans">Browse Artisans</a>
+      <a href="#art-gallery">Art Gallery</a>
+      <a href="#how">How It Works</a>
+      <a href="#commission-info">Pricing & Fees</a>
+    </div>
+    <div class="footer-col">
+      <h4>For Creators</h4>
+      <a href="#" onclick="openRegisterModal('artisan');return false">Register as Artisan</a>
+      <a href="#" onclick="openRegisterModal('artist');return false">Register as Artist</a>
+      <a href="#" onclick="openUploadModal();return false">Upload Artwork</a>
+      <a href="#commission-info">Commission Info</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Our Mission</a>
+      <a href="#">Blog</a>
+      <a href="#">Careers</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 CraftConnect. Made with ❤️ for India's Artisans & Artists.</span>
+    <span>Privacy · Terms · Refund Policy</span>
+  </div>
+</footer>
+
+<!-- HIRE MODAL -->
+<div class="modal-overlay" id="hireModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('hireModal').classList.remove('active')">✕</button>
+    <div id="hireContent">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+        <div style="width:64px;height:64px;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center;font-size:1.8rem" id="hireAv">👤</div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:900;color:var(--earth)" id="hireName">Name</div>
+          <div style="color:var(--clay);font-size:0.83rem;font-weight:600" id="hireTrade">Trade</div>
+          <div style="font-size:0.78rem;color:var(--text-light);margin-top:3px" id="hireCommission"></div>
+        </div>
+      </div>
+      <div class="modal-form">
+        <input type="text" class="form-input" id="h_name" placeholder="Your Name">
+        <input type="tel" class="form-input" id="h_phone" placeholder="Your Mobile Number">
+        <input type="text" class="form-input" id="h_location" placeholder="Job Location / Address">
+        <textarea class="form-input form-textarea" id="h_desc" placeholder="Describe the work needed..."></textarea>
+        <input type="number" class="form-input" id="h_budget" placeholder="Your Budget (₹)">
+        <select class="form-input" id="h_date">
+          <option>Preferred Date</option>
+          <option>Today</option><option>Tomorrow</option><option>This Week</option><option>Next Week</option><option>Flexible</option>
+        </select>
+        <div id="hireBreakdown" style="background:var(--cream);border-radius:10px;padding:14px;font-size:0.82rem;color:var(--text-mid);display:none">
+          <div style="font-weight:700;color:var(--earth);margin-bottom:6px">💰 Payment Breakdown</div>
+          <div id="breakdownText"></div>
+        </div>
+        <button class="modal-submit" onclick="submitHire()">Send Hire Request →</button>
+      </div>
+    </div>
+    <div class="success-msg" id="hireSuccess">
+      <div class="checkmark">✅</div>
+      <h3>Request Sent!</h3>
+      <p id="hireSuccessMsg">Your hire request has been sent. The artisan will contact you within 2 hours via WhatsApp or call.</p>
+    </div>
+  </div>
+</div>
+
+<!-- BUY ART MODAL -->
+<div class="modal-overlay" id="buyModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal art-modal">
+    <button class="modal-close" onclick="document.getElementById('buyModal').classList.remove('active')">✕</button>
+    <div id="buyContent">
+      <div style="display:flex;gap:16px;margin-bottom:24px;align-items:flex-start">
+        <div id="buyArtImg" style="width:90px;height:90px;border-radius:14px;background:linear-gradient(135deg,#F3EEFF,#EAE0FF);display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0"></div>
+        <div>
+          <div style="font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:900;color:var(--earth)" id="buyArtTitle">Art Title</div>
+          <div style="color:var(--art-purple);font-size:0.82rem;font-weight:600;margin-top:3px" id="buyArtist">Artist Name</div>
+          <div style="margin-top:8px;font-family:'Space Mono',monospace;font-weight:700;font-size:1.1rem;color:var(--earth)" id="buyPrice"></div>
+          <div style="font-size:0.76rem;color:var(--text-light);margin-top:3px" id="buyCommissionNote"></div>
+        </div>
+      </div>
+      <div class="modal-form">
+        <input type="text" class="form-input art-input" id="b_name" placeholder="Your Name">
+        <input type="tel" class="form-input art-input" id="b_phone" placeholder="Your Mobile Number">
+        <input type="email" class="form-input art-input" id="b_email" placeholder="Your Email Address">
+        <textarea class="form-input art-input form-textarea" id="b_address" placeholder="Delivery Address..."></textarea>
+        <div style="background:#F3EEFF;border-radius:10px;padding:14px;font-size:0.82rem;color:var(--text-mid)">
+          <div style="font-weight:700;color:var(--earth);margin-bottom:6px">🎨 Purchase Breakdown</div>
+          <div id="buyBreakdown"></div>
+        </div>
+        <button class="modal-submit art-submit" onclick="submitBuy()">Purchase Artwork →</button>
+      </div>
+    </div>
+    <div class="success-msg" id="buySuccess">
+      <div class="checkmark">🎨</div>
+      <h3>Order Placed!</h3>
+      <p>The artist will contact you within 24 hours to confirm delivery details. Thank you for supporting Indian art!</p>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD ART MODAL -->
+<div class="modal-overlay" id="uploadModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal art-modal">
+    <button class="modal-close" onclick="document.getElementById('uploadModal').classList.remove('active')">✕</button>
+    <div id="uploadContent">
+      <div class="modal-title" style="color:var(--art-purple)">🖼️ Upload Your Artwork</div>
+      <div class="modal-sub">Share your creation with buyers across India. Only registered artists can upload art.</div>
+      <div class="modal-form">
+        <input type="text" class="form-input art-input" id="u_artistName" placeholder="Your Registered Artist Name">
+        <input type="text" class="form-input art-input" id="u_title" placeholder="Artwork Title">
+        <select class="form-input art-input" id="u_category">
+          <option value="">Select Art Category</option>
+          <option>Painting</option><option>Watercolor</option><option>Sketch</option>
+          <option>Digital Art</option><option>Sculpture</option><option>Photography</option>
+          <option>Pottery</option><option>Mixed Media</option>
+        </select>
+        <textarea class="form-input art-input form-textarea" id="u_desc" placeholder="Describe your artwork — medium, inspiration, size..."></textarea>
+        <input type="number" class="form-input art-input" id="u_price" placeholder="Selling Price (₹)" oninput="updateUploadBreakdown()">
+        <div class="upload-area" onclick="document.getElementById('artFileInput').click()">
+          <input type="file" id="artFileInput" accept="image/*" onchange="previewImage(event)">
+          <div class="upload-icon">📸</div>
+          <div class="upload-text">Click to upload artwork image<br><strong>JPG, PNG, WEBP</strong> up to 10MB</div>
+          <img class="image-preview" id="imgPreview" alt="preview">
+        </div>
+        <div id="uploadBreakdown" style="background:#F3EEFF;border-radius:10px;padding:14px;font-size:0.82rem;color:var(--text-mid);display:none">
+          <div style="font-weight:700;color:var(--earth);margin-bottom:6px">💰 Earnings Breakdown</div>
+          <div id="uploadBreakdownText"></div>
+        </div>
+        <button class="modal-submit art-submit" onclick="submitArtwork()">List Artwork for Sale →</button>
+      </div>
+    </div>
+    <div class="success-msg" id="uploadSuccess">
+      <div class="checkmark">🎨</div>
+      <h3>Artwork Listed!</h3>
+      <p>Your artwork is now live in the gallery. Buyers across India can discover and purchase your work!</p>
+    </div>
+  </div>
+</div>
+
+<!-- REVIEW MODAL -->
+<div class="modal-overlay" id="reviewModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('reviewModal').classList.remove('active')">✕</button>
+    <div id="reviewContent">
+      <div class="modal-title">⭐ Write a Review</div>
+      <div class="modal-sub">Share your experience with an artisan or artist on CraftConnect.</div>
+      <div class="modal-form">
+        <input type="text" class="form-input" id="r_reviewer" placeholder="Your Name">
+        <select class="form-input" id="r_type" onchange="populateReviewTarget()">
+          <option value="">Reviewing an Artisan or Artist?</option>
+          <option value="artisan">Artisan (Trade Work)</option>
+          <option value="art">Artist (Artwork Purchase)</option>
+        </select>
+        <input type="text" class="form-input" id="r_target" placeholder="Name of Artisan / Artist">
+        <div>
+          <div style="font-size:0.82rem;color:var(--text-mid);margin-bottom:8px">Your Rating</div>
+          <div class="star-rating" id="starRating">
+            <button class="star-btn" onclick="setRating(1)">★</button>
+            <button class="star-btn" onclick="setRating(2)">★</button>
+            <button class="star-btn" onclick="setRating(3)">★</button>
+            <button class="star-btn" onclick="setRating(4)">★</button>
+            <button class="star-btn" onclick="setRating(5)">★</button>
+          </div>
+        </div>
+        <textarea class="form-input form-textarea" id="r_text" placeholder="Describe your experience in detail..."></textarea>
+        <button class="modal-submit" onclick="submitReview()">Submit Review →</button>
+      </div>
+    </div>
+    <div class="success-msg" id="reviewSuccess">
+      <div class="checkmark">⭐</div>
+      <h3>Review Published!</h3>
+      <p>Thank you! Your review helps the community make better decisions.</p>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL (Quick) -->
+<div class="modal-overlay" id="registerModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('registerModal').classList.remove('active')">✕</button>
+    <div id="registerContent">
+      <div class="modal-title" id="regModalTitle">Register</div>
+      <div class="modal-sub" id="regModalSub">Join CraftConnect</div>
+      <div class="modal-form" id="regModalForm"></div>
+    </div>
+    <div class="success-msg" id="registerSuccess">
+      <div class="checkmark">✅</div>
+      <h3 id="regSuccessTitle">Registered!</h3>
+      <p id="regSuccessText">Welcome to CraftConnect!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ARTISAN DASHBOARD MODAL -->
+<div class="modal-overlay" id="dashboardModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="modal dashboard-modal">
+    <button class="modal-close" onclick="document.getElementById('dashboardModal').classList.remove('active')">✕</button>
+    <!-- Login/lookup state -->
+    <div id="dashLogin">
+      <div class="modal-title">🔨 Artisan Dashboard</div>
+      <div class="modal-sub">Enter your registered mobile number to view hire requests sent to you.</div>
+      <div class="dash-login-form">
+        <input type="tel" class="form-input" id="dash_phone" placeholder="Your Registered Mobile Number" onkeydown="if(event.key==='Enter')loadDashboard()">
+        <button class="modal-submit" onclick="loadDashboard()">View My Requests →</button>
+        <div style="text-align:center;font-size:0.8rem;color:var(--text-light)">Not registered yet? <a href="#" onclick="document.getElementById('dashboardModal').classList.remove('active');openRegisterModal('artisan');return false" style="color:var(--clay);font-weight:600">Join as Artisan →</a></div>
+      </div>
+    </div>
+    <!-- Dashboard state -->
+    <div id="dashContent" style="display:none">
+      <div class="dash-header">
+        <div class="dash-avatar" id="dashAv">🛠️</div>
+        <div>
+          <div class="dash-name" id="dashName">Artisan Name</div>
+          <div class="dash-meta" id="dashMeta">Trade · City</div>
+          <div class="dash-badge">✓ Verified Artisan</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-weight:700;font-size:0.95rem;color:var(--earth)">📋 Hire Requests <span id="dashReqCount" style="font-size:0.78rem;color:var(--text-light);font-weight:400"></span></div>
+        <button onclick="document.getElementById('dashContent').style.display='none';document.getElementById('dashLogin').style.display='block';document.getElementById('dash_phone').value=''" style="background:var(--mist);border:none;padding:6px 14px;border-radius:100px;font-size:0.76rem;cursor:pointer;color:var(--text-mid)">Switch Account</button>
+      </div>
+      <div id="dashRequests"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA LAYER (localStorage)
+// ═══════════════════════════════════════════
+const DB = {
+  get(key) { try { return JSON.parse(localStorage.getItem('cc_'+key)||'[]') } catch { return [] } },
+  set(key, val) { localStorage.setItem('cc_'+key, JSON.stringify(val)) },
+  push(key, item) { const arr = DB.get(key); arr.push(item); DB.set(key, arr) }
+};
+
+const TRADE_EMOJIS = {
+  Carpentry:'🪚', Plumbing:'🔧', 'Electrical Work':'⚡', Painting:'🎨',
+  Welding:'🔩', Masonry:'🧱', Tailoring:'🧵', Pottery:'🏺', Other:'🛠️'
+};
+const BANNER_COLORS = [
+  '#FFF5E6','#E6F0FF','#F0E6FF','#FFFBE6','#FFE6F0','#E6FFF0','#F5F0E6','#FFF0E6','#E6F5FF','#F0FFF5'
+];
+const ART_EMOJIS = {Painting:'🖌️',Watercolor:'💧',Sketch:'✏️','Digital Art':'💻',Sculpture:'🗿',Photography:'📷',Pottery:'🪴','Mixed Media':'🎭','Painting (Oil/Acrylic)':'🖌️'};
+
+// Current filter states
+let currentFilter = 'All';
+let currentArtFilter = 'All';
+let currentRating = 0;
+let selectedArtisan = null;
+let selectedArtwork = null;
+let uploadedImageData = null;
+
+// ═══════════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════════
+function updateStats() {
+  const artisans = DB.get('artisans');
+  const artworks = DB.get('artworks');
+  const reviews = DB.get('reviews');
+  document.getElementById('statArtisans').textContent = artisans.length + (artisans.length===1?'':'+');
+  document.getElementById('statArtworks').textContent = artworks.length + (artworks.length===1?'':'+');
+  const ratings = reviews.map(r=>r.rating);
+  const avg = ratings.length ? (ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1) : '—';
+  document.getElementById('statReviews').innerHTML = avg + (ratings.length ? '<sup>★</sup>' : '');
+
+  // Update category counts
+  const trades = ['Carpentry','Plumbing','Electrical','Painting','Welding','Masonry','Tailoring'];
+  trades.forEach(t => {
+    const el = document.getElementById('cnt-'+t);
+    if(el) {
+      const normalized = t === 'Electrical' ? 'Electrical Work' : t;
+      const count = artisans.filter(a => a.trade === normalized || a.trade === t).length;
+      el.textContent = count + ' artisan' + (count!==1?'s':'');
+    }
+  });
+  const artEl = document.getElementById('cnt-Art');
+  if(artEl) artEl.textContent = artworks.length + ' artwork' + (artworks.length!==1?'s':'');
+}
+
+// ═══════════════════════════════════════════
+// RENDER ARTISANS
+// ═══════════════════════════════════════════
+function renderArtisans(filter) {
+  const artisans = DB.get('artisans');
+  const grid = document.getElementById('artisanGrid');
+  let filtered = filter === 'All' ? artisans : artisans.filter(a => a.trade === filter || (filter==='Electrical'&&a.trade==='Electrical Work'));
+  if(!filtered.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔧</div><div class="empty-title">No Artisans Yet</div><div class="empty-sub">Be the first to register as an artisan in this category! Customers across India are waiting for skilled craftspeople like you.</div><button class="btn-primary" onclick="openRegisterModal('artisan')" style="display:inline-flex;margin:0 auto">Register as Artisan →</button></div>`;
+    return;
+  }
+  const reviews = DB.get('reviews');
+  grid.innerHTML = filtered.map((a,i) => {
+    const artisanReviews = reviews.filter(r=>r.target===a.name&&r.type==='artisan');
+    const avgRating = artisanReviews.length ? (artisanReviews.reduce((s,r)=>s+r.rating,0)/artisanReviews.length).toFixed(1) : null;
+    const emoji = TRADE_EMOJIS[a.trade] || '🛠️';
+    const banner = BANNER_COLORS[i % BANNER_COLORS.length];
+    return `<div class="artisan-listing-card" onclick="openHireModal('${a.id}')">
+      <div class="card-banner" style="background:${banner}">${emoji}</div>
+      <div class="card-body">
+        <div class="card-avatar-wrap">
+          <div class="card-av">${emoji}</div>
+          <div class="verified-badge">✓ Verified</div>
+        </div>
+        <div class="card-person-name">${escHtml(a.name)}</div>
+        <div class="card-person-trade">${escHtml(a.trade)}</div>
+        <div class="card-info-row">
+          <div>${avgRating ? `<span class="stars-sm">★</span> ${avgRating} (${artisanReviews.length})` : '⭐ New'}</div>
+          <div>📍 ${escHtml(a.city)}</div>
+          <div style="color:var(--sage)">● Available</div>
+        </div>
+        <div class="card-desc">${escHtml(a.desc||'Skilled professional ready for your job.')}</div>
+        <div class="card-skills">${(a.skills||[a.trade]).map(s=>`<span class="skill-pill">${escHtml(s)}</span>`).join('')}</div>
+        <div class="card-bottom">
+          <div class="card-price">${escHtml(a.rate||'—')}</div>
+          <button class="btn-hire-small" onclick="event.stopPropagation();openHireModal('${a.id}')">Hire Now</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(btn, filter) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = filter;
+  renderArtisans(filter);
+}
+
+function filterAndScroll(trade) {
+  document.getElementById('artisans').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    const btns = document.querySelectorAll('.filter-btn');
+    btns.forEach(b=>b.classList.remove('active'));
+    const btn = [...btns].find(b=>b.textContent.includes(trade));
+    if(btn){btn.classList.add('active');renderArtisans(trade);}
+    else{btns[0].classList.add('active');renderArtisans('All');}
+  },600);
+}
+
+// ═══════════════════════════════════════════
+// RENDER ART GALLERY
+// ═══════════════════════════════════════════
+function renderGallery(filter) {
+  const artworks = DB.get('artworks');
+  const grid = document.getElementById('galleryGrid');
+  let filtered = filter==='All' ? artworks : artworks.filter(a=>a.category===filter||(a.category||'').includes(filter));
+  if(!filtered.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎨</div><div class="empty-title">No Artworks Yet</div><div class="empty-sub">Be the first to list your artwork! Register as an art student and upload your creations to reach buyers across India.</div><button class="btn-art" onclick="openRegisterModal('artist')" style="display:inline-flex;margin:0 auto;border:none;cursor:pointer">Register as Artist →</button></div>`;
+    return;
+  }
+  const reviews = DB.get('reviews');
+  grid.innerHTML = filtered.map(aw => {
+    const artReviews = reviews.filter(r=>r.target===aw.artistName&&r.type==='art');
+    const avgRating = artReviews.length ? (artReviews.reduce((s,r)=>s+r.rating,0)/artReviews.length).toFixed(1) : null;
+    const emoji = ART_EMOJIS[aw.category] || '🎨';
+    return `<div class="art-card" onclick="openBuyModal('${aw.id}')">
+      ${aw.imageData
+        ? `<img class="art-image" src="${aw.imageData}" alt="${escHtml(aw.title)}">`
+        : `<div class="art-image-placeholder">${emoji}</div>`}
+      <div class="art-card-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+          <div class="art-title">${escHtml(aw.title)}</div>
+          <span class="art-category-pill">${escHtml(aw.category)}</span>
+        </div>
+        <div class="art-artist">by ${escHtml(aw.artistName)}</div>
+        <div style="font-size:0.78rem;color:var(--text-light);margin-top:4px">${escHtml(aw.desc||'').substring(0,80)}${(aw.desc||'').length>80?'...':''}</div>
+        <div style="font-size:0.76rem;color:var(--text-light);margin-top:4px">${avgRating?`⭐ ${avgRating} (${artReviews.length} reviews)`:''}</div>
+        <div class="art-card-footer">
+          <div class="art-price">₹${Number(aw.price).toLocaleString('en-IN')}</div>
+          <button class="btn-buy" onclick="event.stopPropagation();openBuyModal('${aw.id}')">Buy Now</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setArtFilter(btn, filter) {
+  document.querySelectorAll('#art-gallery .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentArtFilter = filter;
+  renderGallery(filter);
+}
+
+// ═══════════════════════════════════════════
+// RENDER REVIEWS
+// ═══════════════════════════════════════════
+function renderReviews() {
+  const reviews = DB.get('reviews');
+  const grid = document.getElementById('reviewsGrid');
+  if(!reviews.length) {
+    grid.innerHTML = `<div class="empty-reviews"><div style="font-size:3rem;margin-bottom:12px">💬</div><div style="font-size:1rem;font-weight:700;color:var(--earth);margin-bottom:6px">No Reviews Yet</div><div style="font-size:0.85rem">Be the first to share your experience with an artisan or artist!</div></div>`;
+    return;
+  }
+  const sorted = [...reviews].reverse().slice(0,9);
+  grid.innerHTML = sorted.map(r => {
+    const stars = '★'.repeat(r.rating)+'☆'.repeat(5-r.rating);
+    const isFeatured = reviews.indexOf(r) === reviews.length-1;
+    return `<div class="review-card${isFeatured?' ':''}" style="${isFeatured?'background:linear-gradient(135deg,#FFF5F0,white);border:1.5px solid rgba(201,98,47,0.15)':''}">
+      <div class="review-header">
+        <div class="reviewer-av">👤</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div class="reviewer-name">${escHtml(r.reviewer)}</div>
+            <span class="review-type-badge ${r.type==='artisan'?'badge-artisan':'badge-art'}">${r.type==='artisan'?'Artisan':'Art'}</span>
+          </div>
+          <div class="reviewed-entity">Reviewed: ${escHtml(r.target)}</div>
+          <div class="review-stars">${stars} (${r.rating}/5)</div>
+        </div>
+      </div>
+      <div class="review-text">"${escHtml(r.text)}"</div>
+      <div class="review-date">${new Date(r.date).toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'})}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// REGISTER ARTISAN
+// ═══════════════════════════════════════════
+function registerArtisan() {
+  const name=v('a_name'),phone=v('a_phone'),trade=v('a_trade'),city=v('a_city'),exp=v('a_exp');
+  if(!name||!phone||!trade||!city||!exp){alert('Please fill all required fields.');return;}
+  const artisan = {
+    id: 'a_'+Date.now(),
+    name,phone,trade,city,exp,
+    email:v('a_email'),
+    desc:v('a_desc'),
+    rate:v('a_rate'),
+    skills:[trade],
+    registeredAt: new Date().toISOString()
+  };
+  DB.push('artisans', artisan);
+  loggedInArtisan = artisan;
+  updateNavDashBtn();
+  ['a_name','a_phone','a_email','a_trade','a_city','a_exp','a_desc','a_rate'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  alert(`✅ Welcome, ${name}! Your profile is now live on CraftConnect. Use the "My Requests" button in the menu to see hire requests from customers!`);
+  renderArtisans(currentFilter);
+  updateStats();
+}
+
+// ═══════════════════════════════════════════
+// REGISTER ARTIST
+// ═══════════════════════════════════════════
+function registerArtist() {
+  const name=v('ar_name'),phone=v('ar_phone'),city=v('ar_city'),medium=v('ar_medium');
+  if(!name||!phone||!city||!medium){alert('Please fill all required fields.');return;}
+  const artist = {
+    id:'ar_'+Date.now(),
+    name,phone,city,medium,
+    email:v('ar_email'),
+    college:v('ar_college'),
+    bio:v('ar_bio'),
+    registeredAt:new Date().toISOString()
+  };
+  DB.push('artists',artist);
+  ['ar_name','ar_phone','ar_email','ar_college','ar_city','ar_medium','ar_bio'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.value='';
+  });
+  alert(`🎨 Welcome, ${name}! Your artist profile is live. You can now upload and sell your artworks on CraftConnect!`);
+  updateStats();
+}
+
+// ═══════════════════════════════════════════
+// MODAL: REGISTER (QUICK)
+// ═══════════════════════════════════════════
+function openRegisterModal(type) {
+  const modal = document.getElementById('registerModal');
+  document.getElementById('registerSuccess').style.display='none';
+  document.getElementById('registerContent').style.display='block';
+
+  if(type==='artisan') {
+    document.getElementById('regModalTitle').textContent='🔨 Register as Artisan';
+    document.getElementById('regModalSub').textContent='Free to join. Start receiving work within 48 hours.';
+    document.getElementById('regModalForm').innerHTML=`
+      <input type="text" class="form-input" id="rm_name" placeholder="Full Name">
+      <input type="tel" class="form-input" id="rm_phone" placeholder="Mobile / WhatsApp">
+      <input type="email" class="form-input" id="rm_email" placeholder="Email Address">
+      <select class="form-input" id="rm_trade">
+        <option value="">Select Skill</option>
+        <option>Carpentry</option><option>Plumbing</option><option>Electrical Work</option>
+        <option>Painting</option><option>Welding</option><option>Masonry</option>
+        <option>Tailoring</option><option>Pottery</option><option>Other</option>
+      </select>
+      <select class="form-input" id="rm_city">
+        <option value="">Select City</option>
+        <option>Mumbai</option><option>Delhi</option><option>Bengaluru</option>
+        <option>Chennai</option><option>Hyderabad</option><option>Pune</option><option>Ahmedabad</option><option>Other</option>
+      </select>
+      <input type="number" class="form-input" id="rm_exp" placeholder="Years of Experience">
+      <input type="text" class="form-input" id="rm_rate" placeholder="Your Rate (e.g. ₹600/hour)">
+      <textarea class="form-input form-textarea" id="rm_desc" placeholder="Describe your skills..."></textarea>
+      <button class="modal-submit" onclick="quickRegisterArtisan()">Register for Free →</button>`;
+  } else {
+    document.getElementById('regModalTitle').textContent='🎨 Register as Art Student';
+    document.getElementById('regModalSub').textContent='Create your artist profile and start selling your art.';
+    document.getElementById('regModalForm').innerHTML=`
+      <input type="text" class="form-input art-input" id="rm_name" placeholder="Full Name">
+      <input type="tel" class="form-input art-input" id="rm_phone" placeholder="Mobile / WhatsApp">
+      <input type="email" class="form-input art-input" id="rm_email" placeholder="Email Address">
+      <input type="text" class="form-input art-input" id="rm_college" placeholder="College / Art School">
+      <select class="form-input art-input" id="rm_city">
+        <option value="">Select City</option>
+        <option>Mumbai</option><option>Delhi</option><option>Bengaluru</option>
+        <option>Chennai</option><option>Hyderabad</option><option>Pune</option><option>Ahmedabad</option><option>Other</option>
+      </select>
+      <select class="form-input art-input" id="rm_medium">
+        <option value="">Primary Art Medium</option>
+        <option>Painting (Oil/Acrylic)</option><option>Watercolor</option><option>Sketch</option>
+        <option>Digital Art</option><option>Sculpture</option><option>Photography</option><option>Pottery</option>
+      </select>
+      <textarea class="form-input art-input form-textarea" id="rm_bio" placeholder="Tell buyers about your art style..."></textarea>
+      <button class="modal-submit art-submit" onclick="quickRegisterArtist()">Register as Artist →</button>`;
+  }
+  modal.classList.add('active');
+}
+
+function quickRegisterArtisan_OLD_REPLACED() {
+  // This function is replaced by the dashboard version below
+}
+
+function quickRegisterArtist() {
+  const name=v('rm_name'),phone=v('rm_phone'),city=v('rm_city'),medium=v('rm_medium');
+  if(!name||!phone||!city||!medium){alert('Please fill all required fields.');return;}
+  DB.push('artists',{id:'ar_'+Date.now(),name,phone,city,medium,email:v('rm_email'),college:v('rm_college'),bio:v('rm_bio'),registeredAt:new Date().toISOString()});
+  document.getElementById('registerContent').style.display='none';
+  document.getElementById('regSuccessTitle').textContent=`Welcome, ${name}! 🎨`;
+  document.getElementById('regSuccessText').textContent=`Your artist profile is live! You can now upload artworks to the gallery and sell to buyers across India.`;
+  document.getElementById('registerSuccess').style.display='block';
+  updateStats();
+  setTimeout(()=>{
+    document.getElementById('registerModal').classList.remove('active');
+    openUploadModal();
+  },2500);
+}
+
+// ═══════════════════════════════════════════
+// MODAL: HIRE ARTISAN
+// ═══════════════════════════════════════════
+function openHireModal(id) {
+  const artisans = DB.get('artisans');
+  selectedArtisan = artisans.find(a=>a.id===id);
+  if(!selectedArtisan) return;
+  document.getElementById('hireAv').textContent = TRADE_EMOJIS[selectedArtisan.trade]||'🛠️';
+  document.getElementById('hireName').textContent = selectedArtisan.name;
+  document.getElementById('hireTrade').textContent = selectedArtisan.trade + ' · ' + selectedArtisan.city;
+  document.getElementById('hireCommission').textContent = 'Rate: ' + (selectedArtisan.rate||'To be discussed') + ' · Platform fee: 3% added to your payment';
+  document.getElementById('hireBreakdown').style.display='none';
+  document.getElementById('hireContent').style.display='block';
+  document.getElementById('hireSuccess').style.display='none';
+  document.getElementById('hireModal').classList.add('active');
+}
+
+function submitHire() {
+  const name=v('h_name'),phone=v('h_phone'),location=v('h_location');
+  if(!name||!phone||!location){alert('Please fill your name, phone, and location.');return;}
+  const budget = parseFloat(v('h_budget'));
+  const desc = v('h_desc');
+  const date = v('h_date');
+  if(budget && !isNaN(budget)) {
+    const customerPays = (budget * 1.03).toFixed(0);
+    const artisanGets = (budget * 0.97).toFixed(0);
+    document.getElementById('breakdownText').innerHTML = `Job quote: ₹${budget.toLocaleString('en-IN')}<br>Your payment (+ 3% fee): <strong>₹${Number(customerPays).toLocaleString('en-IN')}</strong><br>Artisan receives (- 3% fee): <strong>₹${Number(artisanGets).toLocaleString('en-IN')}</strong>`;
+    document.getElementById('hireBreakdown').style.display='block';
+  }
+
+  // Save hire request to DB
+  DB.push('hireRequests', {
+    id:'h_'+Date.now(),
+    artisanId:selectedArtisan.id,
+    artisanName:selectedArtisan.name,
+    customerName:name,phone,location,
+    desc,budget:v('h_budget'),date,
+    submittedAt:new Date().toISOString()
+  });
+  updateNavDashBtn();
+
+  // Build WhatsApp message to send to artisan's registered number
+  const artisanWANumber = selectedArtisan.phone.replace(/\D/g,'');
+  const budgetLine = (budget && !isNaN(budget)) ? `💰 Budget: ₹${budget.toLocaleString('en-IN')}` : '';
+  const dateLine = (date && date !== 'Preferred Date') ? `📅 Date: ${date}` : '';
+  const waMsg = [
+    `🔨 *New Hire Request on CraftConnect*`,
+    ``,
+    `Hi ${selectedArtisan.name}, a customer wants to hire you!`,
+    ``,
+    `👤 *Customer:* ${name}`,
+    `📞 *Mobile:* ${phone}`,
+    `📍 *Location:* ${location}`,
+    desc ? `📋 *Job Details:* ${desc}` : '',
+    budgetLine,
+    dateLine,
+    ``,
+    `Please call or WhatsApp the customer to confirm. Good luck! 🙌`,
+    `— CraftConnect`
+  ].filter(Boolean).join('\n');
+
+  const waURL = `https://wa.me/91${artisanWANumber}?text=${encodeURIComponent(waMsg)}`;
+
+  // Update success message to include a direct WhatsApp link for the customer too
+  document.getElementById('hireSuccessMsg').innerHTML = `
+    Your hire request has been sent to <strong>${escHtml(selectedArtisan.name)}</strong>.<br><br>
+    <a href="${waURL}" target="_blank" style="display:inline-flex;align-items:center;gap:8px;background:#25D366;color:white;padding:11px 22px;border-radius:100px;font-size:0.88rem;font-weight:700;text-decoration:none;margin-top:4px">
+      💬 Also notify via WhatsApp
+    </a>
+    <div style="font-size:0.76rem;color:var(--text-light);margin-top:10px">The artisan will contact you on <strong>${escHtml(phone)}</strong> within 2 hours.</div>`;
+
+  ['h_name','h_phone','h_location','h_desc','h_budget'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('hireContent').style.display='none';
+  document.getElementById('hireSuccess').style.display='block';
+
+  // Auto-open WhatsApp to artisan after short delay
+  setTimeout(()=>{ window.open(waURL,'_blank'); }, 600);
+  setTimeout(()=>document.getElementById('hireModal').classList.remove('active'),5000);
+}
+
+// ═══════════════════════════════════════════
+// MODAL: BUY ART
+// ═══════════════════════════════════════════
+function openBuyModal(id) {
+  const artworks = DB.get('artworks');
+  selectedArtwork = artworks.find(a=>a.id===id);
+  if(!selectedArtwork) return;
+  const emoji = ART_EMOJIS[selectedArtwork.category]||'🎨';
+  const imgEl = document.getElementById('buyArtImg');
+  if(selectedArtwork.imageData) {
+    imgEl.innerHTML = `<img src="${selectedArtwork.imageData}" style="width:90px;height:90px;object-fit:cover;border-radius:14px">`;
+  } else {
+    imgEl.textContent = emoji;
+    imgEl.style.fontSize='2.5rem';
+  }
+  document.getElementById('buyArtTitle').textContent = selectedArtwork.title;
+  document.getElementById('buyArtist').textContent = 'by ' + selectedArtwork.artistName;
+  const price = Number(selectedArtwork.price);
+  const customerPays = Math.round(price*1.03);
+  document.getElementById('buyPrice').textContent = '₹' + price.toLocaleString('en-IN');
+  document.getElementById('buyCommissionNote').textContent = `You pay ₹${customerPays.toLocaleString('en-IN')} (incl. 3% platform fee)`;
+  document.getElementById('buyBreakdown').innerHTML = `Artwork price: ₹${price.toLocaleString('en-IN')}<br>Platform fee (3%): + ₹${(price*0.03).toFixed(0)}<br><strong>You pay: ₹${customerPays.toLocaleString('en-IN')}</strong><br>Artist receives: ₹${Math.round(price*0.97).toLocaleString('en-IN')}`;
+  document.getElementById('buyContent').style.display='block';
+  document.getElementById('buySuccess').style.display='none';
+  document.getElementById('buyModal').classList.add('active');
+}
+
+function submitBuy() {
+  const name=v('b_name'),phone=v('b_phone'),address=v('b_address');
+  if(!name||!phone||!address){alert('Please fill your name, phone, and delivery address.');return;}
+  DB.push('orders',{id:'o_'+Date.now(),artworkId:selectedArtwork.id,artworkTitle:selectedArtwork.title,artistName:selectedArtwork.artistName,buyerName:name,phone,address,price:selectedArtwork.price,orderedAt:new Date().toISOString()});
+  ['b_name','b_phone','b_email','b_address'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('buyContent').style.display='none';
+  document.getElementById('buySuccess').style.display='block';
+  setTimeout(()=>document.getElementById('buyModal').classList.remove('active'),3500);
+}
+
+// ═══════════════════════════════════════════
+// UPLOAD ARTWORK
+// ═══════════════════════════════════════════
+function openUploadModal() {
+  document.getElementById('uploadContent').style.display='block';
+  document.getElementById('uploadSuccess').style.display='none';
+  document.getElementById('uploadBreakdown').style.display='none';
+  uploadedImageData = null;
+  document.getElementById('imgPreview').style.display='none';
+  document.getElementById('uploadModal').classList.add('active');
+}
+
+function previewImage(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedImageData = e.target.result;
+    const img = document.getElementById('imgPreview');
+    img.src = uploadedImageData;
+    img.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function updateUploadBreakdown() {
+  const price = parseFloat(document.getElementById('u_price').value);
+  if(!price || isNaN(price)) { document.getElementById('uploadBreakdown').style.display='none'; return; }
+  document.getElementById('uploadBreakdown').style.display='block';
+  const fee = (price*0.03).toFixed(0);
+  const receives = (price*0.97).toFixed(0);
+  const custPays = Math.round(price*1.03);
+  document.getElementById('uploadBreakdownText').innerHTML = `Listed price: ₹${price.toLocaleString('en-IN')}<br>Customer pays: ₹${custPays.toLocaleString('en-IN')} (+ 3% fee)<br>Platform fee: ₹${fee}<br><strong>You receive: ₹${Number(receives).toLocaleString('en-IN')}</strong>`;
+}
+
+function submitArtwork() {
+  const artistName=v('u_artistName'),title=v('u_title'),category=v('u_category'),price=v('u_price');
+  if(!artistName||!title||!category||!price){alert('Please fill all required fields.');return;}
+  // Check if artist is registered
+  const artists = DB.get('artists');
+  const artist = artists.find(a=>a.name.toLowerCase()===artistName.toLowerCase());
+  if(!artist){
+    if(!confirm(`"${artistName}" is not registered as an artist yet. Would you like to register first? Click Cancel to register, or OK to list anyway.`)){
+      openRegisterModal('artist');
+      document.getElementById('uploadModal').classList.remove('active');
+      return;
+    }
+  }
+  const artwork = {
+    id:'aw_'+Date.now(),
+    artistName:artistName.trim(),
+    artistId:artist?artist.id:'unregistered',
+    title:title.trim(),
+    category,
+    desc:v('u_desc'),
+    price:parseFloat(price),
+    imageData:uploadedImageData,
+    listedAt:new Date().toISOString()
+  };
+  DB.push('artworks',artwork);
+  ['u_artistName','u_title','u_category','u_desc','u_price'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  uploadedImageData=null;
+  document.getElementById('imgPreview').style.display='none';
+  document.getElementById('uploadContent').style.display='none';
+  document.getElementById('uploadSuccess').style.display='block';
+  renderGallery(currentArtFilter);
+  updateStats();
+  setTimeout(()=>document.getElementById('uploadModal').classList.remove('active'),3500);
+}
+
+// ═══════════════════════════════════════════
+// REVIEWS
+// ═══════════════════════════════════════════
+function openReviewModal() {
+  currentRating = 0;
+  updateStarUI(0);
+  document.getElementById('reviewContent').style.display='block';
+  document.getElementById('reviewSuccess').style.display='none';
+  ['r_reviewer','r_target','r_text'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('r_type').value='';
+  document.getElementById('reviewModal').classList.add('active');
+}
+
+function setRating(n) {
+  currentRating = n;
+  updateStarUI(n);
+}
+
+function updateStarUI(n) {
+  document.querySelectorAll('.star-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active', i<n);
+  });
+}
+
+function submitReview() {
+  const reviewer=v('r_reviewer'),type=v('r_type'),target=v('r_target'),text=v('r_text');
+  if(!reviewer||!type||!target||!text||!currentRating){alert('Please fill all fields and select a rating.');return;}
+  DB.push('reviews',{id:'rv_'+Date.now(),reviewer,type,target,rating:currentRating,text,date:new Date().toISOString()});
+  document.getElementById('reviewContent').style.display='none';
+  document.getElementById('reviewSuccess').style.display='block';
+  renderReviews();
+  updateStats();
+  setTimeout(()=>document.getElementById('reviewModal').classList.remove('active'),3000);
+}
+
+// ═══════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════
+function doSearch() {
+  const query = document.getElementById('mainSearch').value.toLowerCase();
+  const searchType = document.getElementById('searchType').value;
+  const city = document.getElementById('searchCity').value;
+  if(searchType==='Art Gallery') {
+    document.getElementById('art-gallery').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+  document.getElementById('artisans').scrollIntoView({behavior:'smooth'});
+}
+
+function quickSearch(trade) {
+  document.getElementById('artisans').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    filterAndScroll(trade);
+  },400);
+}
+
+function quickSearchArt(medium) {
+  document.getElementById('art-gallery').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{
+    const btns = document.querySelectorAll('#art-gallery .filter-btn');
+    const btn = [...btns].find(b=>b.textContent.includes(medium));
+    if(btn) setArtFilter(btn, medium);
+  },600);
+}
+
+// ═══════════════════════════════════════════
+// REGISTER SECTION TAB SWITCH
+// ═══════════════════════════════════════════
+function switchRegTab(type) {
+  document.querySelectorAll('.reg-tab').forEach(t=>t.classList.remove('active'));
+  if(type==='artisan'){
+    document.querySelector('.artisan-reg').classList.add('active');
+    document.getElementById('artisanForm').style.display='block';
+    document.getElementById('artistForm').style.display='none';
+  } else {
+    document.querySelector('.artist-reg').classList.add('active');
+    document.getElementById('artisanForm').style.display='none';
+    document.getElementById('artistForm').style.display='block';
+  }
+}
+
+// ═══════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.transform=`translate(${mx-6}px,${my-6}px)`;});
+(function animateRing(){rx+=(mx-rx-18)*0.12;ry+=(my-ry-18)*0.12;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(animateRing);})();
+document.querySelectorAll('button,a,.cat-card,.artisan-listing-card,.art-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='20px';cursor.style.height='20px';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';});
+});
+
+// ═══════════════════════════════════════════
+// SCROLL REVEAL
+// ═══════════════════════════════════════════
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function v(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function escHtml(str){return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════════════════════
+// ARTISAN DASHBOARD
+// ═══════════════════════════════════════════
+let loggedInArtisan = null;
+
+function openDashboard() {
+  document.getElementById('dashboardModal').classList.add('active');
+  if(loggedInArtisan) {
+    showDashboardFor(loggedInArtisan);
+  } else {
+    document.getElementById('dashLogin').style.display='block';
+    document.getElementById('dashContent').style.display='none';
+  }
+}
+
+function loadDashboard() {
+  const phone = document.getElementById('dash_phone').value.trim();
+  if(!phone){alert('Please enter your registered mobile number.');return;}
+  const artisans = DB.get('artisans');
+  const artisan = artisans.find(a => a.phone === phone);
+  if(!artisan){alert('No artisan found with this mobile number. Please check or register first.');return;}
+  loggedInArtisan = artisan;
+  showDashboardFor(artisan);
+  updateNavDashBtn();
+}
+
+function showDashboardFor(artisan) {
+  document.getElementById('dashLogin').style.display='none';
+  document.getElementById('dashContent').style.display='block';
+  document.getElementById('dashAv').textContent = TRADE_EMOJIS[artisan.trade]||'🛠️';
+  document.getElementById('dashName').textContent = artisan.name;
+  document.getElementById('dashMeta').textContent = artisan.trade + ' · ' + artisan.city + (artisan.rate ? ' · ' + artisan.rate : '');
+
+  const allRequests = DB.get('hireRequests');
+  const myRequests = allRequests.filter(r => r.artisanId === artisan.id);
+  document.getElementById('dashReqCount').textContent = myRequests.length + ' request' + (myRequests.length!==1?'s':'');
+
+  const container = document.getElementById('dashRequests');
+  if(!myRequests.length) {
+    container.innerHTML = `<div class="req-empty"><div class="req-empty-icon">📭</div><div class="req-empty-title">No requests yet</div><div class="req-empty-sub">Share your CraftConnect profile with customers! As they hire you through the platform, their requests will appear here with their contact details.</div></div>`;
+    return;
+  }
+
+  // Show newest first; mark as "new" if submitted in last 24h
+  const sorted = [...myRequests].reverse();
+  const now = Date.now();
+  container.innerHTML = sorted.map(req => {
+    const isNew = (now - new Date(req.submittedAt).getTime()) < 86400000;
+    const waNumber = req.phone.replace(/\D/g,'');
+    const waMsg = encodeURIComponent(`Hi ${artisan.name}, I sent a hire request on CraftConnect for ${req.desc||'a job'}. Please let me know your availability!`);
+    const dateStr = new Date(req.submittedAt).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    return `<div class="req-card${isNew?' req-new':''}">
+      <div class="req-top">
+        <div class="req-customer">👤 ${escHtml(req.customerName)}${isNew?'<span class="new-badge">NEW</span>':''}</div>
+        <div class="req-time">${dateStr}</div>
+      </div>
+      ${req.budget ? `<div class="req-budget">Budget: ₹${Number(req.budget).toLocaleString('en-IN')}</div>` : ''}
+      <div class="req-detail">
+        ${req.desc ? `<strong>Job:</strong> ${escHtml(req.desc)}<br>` : ''}
+        <strong>Location:</strong> ${escHtml(req.location)}<br>
+        ${req.date && req.date!=='Preferred Date' ? `<strong>Date:</strong> ${escHtml(req.date)}` : ''}
+      </div>
+      <div class="req-contact-row">
+        <a class="req-contact-btn btn-whatsapp" href="https://wa.me/91${waNumber}?text=${waMsg}" target="_blank">💬 WhatsApp ${escHtml(req.phone)}</a>
+        <a class="req-contact-btn btn-call" href="tel:${escHtml(req.phone)}">📞 Call ${escHtml(req.phone)}</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateNavDashBtn() {
+  const btn = document.getElementById('navDashBtn');
+  if(!btn) return;
+  if(loggedInArtisan) {
+    btn.style.display='inline-flex';
+    // Show dot if there are new (last 24h) requests
+    const allRequests = DB.get('hireRequests');
+    const newCount = allRequests.filter(r => r.artisanId===loggedInArtisan.id && (Date.now()-new Date(r.submittedAt).getTime())<86400000).length;
+    const dot = document.getElementById('navDotIndicator');
+    if(dot) dot.style.display = newCount>0 ? 'inline-block' : 'none';
+  }
+}
+
+// After artisan registers via quick modal, auto-login to dashboard
+const _origQuickRegArtisan = quickRegisterArtisan;
+// Override to auto-login after registration
+function quickRegisterArtisan() {
+  const name=v('rm_name'),phone=v('rm_phone'),trade=v('rm_trade'),city=v('rm_city'),exp=v('rm_exp');
+  if(!name||!phone||!trade||!city){alert('Please fill all required fields.');return;}
+  const artisan = {id:'a_'+Date.now(),name,phone,trade,city,exp,email:v('rm_email'),desc:v('rm_desc'),rate:v('rm_rate'),skills:[trade],registeredAt:new Date().toISOString()};
+  DB.push('artisans', artisan);
+  loggedInArtisan = artisan;
+  updateNavDashBtn();
+  document.getElementById('registerContent').style.display='none';
+  document.getElementById('regSuccessTitle').textContent=`Welcome, ${name}! 🎉`;
+  document.getElementById('regSuccessText').textContent=`Your artisan profile is now live in ${city}. Open "My Requests" in the menu to see when customers hire you!`;
+  document.getElementById('registerSuccess').style.display='block';
+  renderArtisans(currentFilter);updateStats();
+  setTimeout(()=>document.getElementById('registerModal').classList.remove('active'),3500);
+}
+
+window.openDashboard = openDashboard;
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderArtisans('All');
+renderGallery('All');
+renderReviews();
+updateStats();
+
+// Upload art button in nav/footer — also expose
+window.openUploadModal = openUploadModal;
+window.openRegisterModal = openRegisterModal;
+window.openReviewModal = openReviewModal;
+</script>
+</body>
+</html>
